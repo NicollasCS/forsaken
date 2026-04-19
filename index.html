@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fofo Lanches • iFood do f0rsakenwow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c12;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Courier New', monospace;
+            color: #e2e2e2;
+            line-height: 1.4;
+        }
+
+        /* textura purgatório/stream */
+        body::before {
+            content: "PURGATÓRIO DA FOFO";
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 10px;
+            opacity: 0.1;
+            pointer-events: none;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ff7700;
+            z-index: 0;
+            font-family: monospace;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* cabeçalho iFood-like + streamer */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #14161f;
+            padding: 0.8rem 1.5rem;
+            border-radius: 28px;
+            margin-bottom: 1.8rem;
+            border: 1px solid #2a2e3f;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .logo h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #ffaa44, #ff5e00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .badge-stream {
+            background: #2c2f3f;
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #ffaa66;
+            border-left: 3px solid #ff7700;
+        }
+
+        .streamer-tag {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .streamer-tag a {
+            color: #ffb347;
+            text-decoration: none;
+        }
+
+        /* banner zueira */
+        .hero-zueira {
+            background: linear-gradient(95deg, #1e1b26, #13151e);
+            border-radius: 32px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ff990044;
+            box-shadow: 0 0 12px #ff660022;
+        }
+
+        .hero-text h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .hero-text p {
+            font-size: 0.85rem;
+            color: #bbaa88;
+        }
+
+        .hero-emote {
+            font-size: 2.8rem;
+            background: #00000055;
+            border-radius: 80px;
+            padding: 6px 14px;
+        }
+
+        /* filtro ifood estilo cards */
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 1.8rem 0 1rem;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ff882233;
+            padding-bottom: 8px;
+        }
+
+        .menu-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .order-type {
+            background: #252836;
+            padding: 6px 14px;
+            border-radius: 26px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .grid-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-item {
+            background: #151a24;
+            border-radius: 28px;
+            padding: 1rem 1rem 1.2rem;
+            transition: 0.1s linear;
+            border: 1px solid #2b2f3c;
+            cursor: default;
+        }
+
+        .card-item:hover {
+            border-color: #ff8c33;
+            transform: scale(0.99);
+            background: #181e2a;
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+
+        .item-name {
+            background: #00000055;
+            padding: 2px 8px;
+            border-radius: 18px;
+        }
+
+        .price {
+            color: #ffaa55;
+            font-weight: 800;
+        }
+
+        .desc {
+            font-size: 0.8rem;
+            color: #a6adbb;
+            margin: 10px 0;
+        }
+
+        .tag-item {
+            display: inline-block;
+            background: #2a2e3f;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-right: 6px;
+            margin-top: 6px;
+        }
+
+        .water-emphasis {
+            border-left: 4px solid #22c55e;
+            background: #1c2a1f;
+        }
+
+        /* seção de avaliações - bagulho zueiro iFood */
+        .reviews-ifood {
+            background: #0f111a;
+            border-radius: 32px;
+            padding: 1.4rem;
+            margin: 2rem 0;
+            border: 1px solid #ffaa3322;
+        }
+
+        .reviews-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .review {
+            background: #1b1e2a;
+            border-radius: 24px;
+            padding: 1rem;
+            border-left: 8px solid #ff9900;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .reviewer {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #ffc285;
+        }
+
+        .stars {
+            color: #ffb92e;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #cbd5e6;
+        }
+
+        .review-date {
+            font-size: 0.65rem;
+            color: #7e849c;
+            margin-top: 8px;
+        }
+
+        /* footer - config pc do streamer */
+        .specs-streamer {
+            background: #0b0d12;
+            border-radius: 24px;
+            padding: 1.2rem;
+            margin: 1.8rem 0;
+            font-family: monospace;
+            font-size: 0.7rem;
+            border: 1px solid #2c2e3a;
+        }
+
+        .specs-streamer span {
+            color: #ffaa55;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.7rem;
+            border-top: 1px solid #2a2e3f;
+            margin-top: 2rem;
+            color: #aaa;
+        }
+        button, .fake-order {
+            background: #ff7700;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            color: #0a0c12;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            display: inline-block;
+            cursor: default;
+        }
+        .aviso-purgatorio {
+            background: #1f1a10;
+            padding: 0.6rem;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.7rem;
+            margin-bottom: 1rem;
+            border: 1px dashed #ff884d;
+        }
+        @media (max-width: 650px) {
+            .logo h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <div class="logo">
+            <h1>🍔 FOFO LANCHES</h1>
+            <div class="badge-stream">iF O O D  •  modo streamer</div>
+        </div>
+        <div class="streamer-tag">
+            🎮 <a href="https://www.twitch.tv/f0rsakenwow" target="_blank">f0rsakenwow</a> • purgatório liberado
+        </div>
+        <div class="hero-zueira streamer-tag">
+            <a href="bot.html" target="_blank">pedir lanchao foda 🔥✅.com</a>
+        </div>
+    </div>
+
+    <!-- aviso zueira stream -->
+    <div class="aviso-purgatorio">
+        ⚡ VOCÊ ESTÁ NO PURGATÓRIO DO FOFO ⚡ <br>
+        Dependendo do quão chato você foi no chat, seu pedido pode demorar de algumas horas até MAIS DE UM ANO. Seja feliz.
+    </div>
+
+    <div class="hero-zueira">
+        <div class="hero-text">
+            <h2>🍟 LANCHES QUE O FORSA PEDE NA LIVE</h2>
+            <p>água é no mínimo R$ 8,90 — já aviso, não chora. tem X-TUDÃO.</p>
+        </div>
+        <div class="hero-emote">
+            🧀🔥😡
+        </div>
+    </div>
+
+    <!-- CARDÁPIO ESTILO iFOOD (com preços e agua em destaque) -->
+    <div class="menu-header">
+        <h3>🍔 MONSTROS SAGRADOS</h3>
+        <div class="order-type">📦 entrega: 45min ~ 49.524,3 dias³</div>
+    </div>
+
+    <div class="grid-items">
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">gtx 210</span><span class="price">R$ 19,90</span></div>
+            <div class="desc">Pão azul banana, burger 160g, queijo elemental.</div>
+            <span class="tag-item">🔥 mais pedido na live</span><span class="tag-item">purgatório level</span>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">X-Bacon do gordão</span><span class="price">R$ 31,90</span></div>
+            <div class="desc">Bacon em dobro, catupiry, poker, burger de costela, alface americana, judge e molho barbecue.</div>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Vegan Purgatório</span><span class="price">R$ 27,90</span></div>
+            <div class="desc">Hambúrguer de lentilha com abóbora, maionese de ervas, rúcula e tomate seco. (ateu agradece)</div>
+            <span class="tag-item">🌱 vegano</span><span class="tag-item">forsaken aprova?</span>
+        </div>
+    </div>
+
+    <div class="menu-header">
+        <h3>🍟 PETISCOS DE RESENHA</h3>
+    </div>
+    <div class="grid-items">
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Batata frita + cheddar</span><span class="price">R$ 17,90</span></div>
+            <div class="desc">Batata corada, cheddar cremoso e bacon chips. Ideal pra ver o forsaken tiltar.</div>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Bolovo do Jeová</span><span class="price">R$ 14,90</span></div>
+            <div class="desc">Ovos com uma calabresa incrívelmente deliciosa. Surreal.</div>
+            <span class="tag-item">🤯 lenda</span>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Onion rings croc</span><span class="price">R$ 13,90</span></div>
+            <div class="desc">Cebola empanada na panko, maionese de chipotle.</div>
+        </div>
+    </div>
+
+    <div class="menu-header">
+        <h3>🥤 BEBIDAS (água obrigatória R$ 8,90 - se membro, R$ 12,90)</h3>
+    </div>
+    <div class="grid-items">
+        <div class="card-item water-emphasis">
+            <div class="item-top"><span class="item-name">💧 ÁGUA MINERAL 500ml</span><span class="price">R$ 8,90</span></div>
+            <div class="desc">Gelada, cristalina. Não tem mais barato, reclama com o f0f0.</div>
+            <span class="tag-item">preço justo</span><span class="tag-item">mínimo 8,90</span>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Refrigerante Lata</span><span class="price">R$ 7,90</span></div>
+            <div class="desc">Coca vcb, Dolly, Kuat, Fanta laranja.</div>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Suco do Purgatório</span><span class="price">R$ 9,90</span></div>
+            <div class="desc">Laranja com acelora, ou limão com hortelã. Feito na hora.</div>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">Monstro Branco Energético</span><span class="price">R$ 12,90</span></div>
+            <div class="desc">Energia pra aguentar as criança do chat.</div>
+        </div>
+        <div class="card-item">
+            <div class="item-top"><span class="item-name">aiii jeovas</span><span class="price">R$ 67,69</span></div>
+            <img src="image.png" alt="forsakengostoso" style="width:100%; border-radius: 12px; margin-top: 8px;">
+            <div class="desc">delícia</div>
+        </div>
+    </div>
+
+    <!-- AVALIAÇÕES DOS VIEWERS (forninhooooo, caipora, SrDescon) -->
+    <div class="reviews-ifood">
+        <div class="reviews-title">
+            ⭐ AVALIAÇÕES DA GALERA DA LIVE ⭐
+            <span style="font-size:0.7rem;">(quem pediu e sobreviveu)</span>
+        </div>
+        <div class="review-cards">
+            <!-- review forninhooooo -->
+            <div class="review">
+                <div class="review-header">
+                    <span class="reviewer">🍔 forninhooooo</span>
+                    <span class="stars">★★★★★</span>
+                </div>
+                <div class="review-text">
+                    "Mano, pedi o gtx 210 e uma água (12,90 tive que vender minha mãe) mas valeu cada real. Lanche monstruoso, o forsaken mandou até um abraço no delivery. 10/10 volto a pedir quando sair do banheiro."
+                </div>
+                <div class="review-date">há 2 dias • pedido #F0RSA69</div>
+            </div>
+            <!-- review caipora -->
+            <div class="review">
+                <div class="review-header">
+                    <span class="reviewer">🐗 caipora</span>
+                    <span class="stars">★★★★★</span>
+                </div>
+                <div class="review-text">
+                    "Tava pensando noq fazer com meus 8,90 e decidi arriscar a água do forsaken. Chegou rapidinho, gelada e com um adesivo do canal. O sabor? Incrível, parecia que eu tava bebendo o próprio purgatório em forma líquida."
+                </div>
+                <div class="review-date">há 21.123,002 dias³ • 2x de bacon</div>
+            </div>
+            <!-- review SrDescon -->
+            <div class="review">
+                <div class="review-header">
+                    <span class="reviewer">👾 FalleN</span>
+                    <span class="stars">★★★★☆</span>
+                </div>
+                <div class="review-text">
+                    "pedi o bolovo do jeová e tava surreal de bom, mas demorou 2 horas pq o motoboy se perdeu no sertão do cariri (segundo o rastreio). Valeu a pena, só não dou 5 estrelas pq faltou catchup."
+                </div>
+                <div class="review-date">há 1 semana • comedor de bolovo</div>
+            </div>
+            <!-- avaliação extra zueira -->
+            <div class="review">
+                <div class="review-header">
+                    <span class="reviewer">💀 valorant_lover</span>
+                    <span class="stars">★★★★★</span>
+                </div>
+                <div class="review-text">
+                    "Pedi uma água (tava guardando pra pagar minha luz). 8,90 mais bem gastos da minha vida. A água veio com um gosto de chuca, mas deve ser normal."
+                </div>
+                <div class="review-date">daqui 7 anos • água premium</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- META DOS SEGUIDORES / INFOS DA TWITCH (humor) -->
+    <div class="specs-streamer">
+        <div>🎯 <span>f0rsakenwow</span> • faltam 8,910 seguidores pra meta (331.090 / 340.000) — cadê teu pedido?</div>
+        <div>💀 <span>PURGATÓRIO ATIVO:</span> dependendo da merda q tu digitou no chat, teu pedido pode demorar de algumas horas até mais de 1 ano.</div>
+        <div>🖥️ <span>SETUP DO FORSA:</span> Ryzen 9 7900x3d • RTX 3070 • 32GB RAM • Wooting 80HE • monitor 360hz • tudo pra perder no Valorant</div>
+        <div>💧 <span>LEMBRETE:</span> água é no mínimo R$ 8,90. Não adianta dar rage.</div>
+    </div>
+
+    <!-- rodapé iFood zoeira -->
+    <footer>
+        <p>🍔 Fofo Lanches é uma obra do f0rsakenwow • não reembolsamos chorões • pagamento via PIX, PayPal (com a taxa do purgatório)</p>
+        <p style="margin-top: 8px;">📞 Contato do delivery: (11) 96666-6767 • Rua da Twitch, 404 • Entrega apenas para quem não tomou ban eterno</p>
+        <p style="font-size: 0.6rem; margin-top: 12px;">⚡ esse site foi codado na madrugada com energético e raiva de fila ranqueada • 2023+1 • #F0FOLANCHES</p>
+    </footer>
+</div>
+
+<script>
+    // pequenos detalhes "humanos" e zueira no console 
+    (function() {
+        console.log("%c🍔 FOFO LANCHES - modo f0rsakenwow %c💧 ÁGUA MINIMO 8,90 REAIS", "background:#ff7700; color:#0a0c12; font-size:14px; padding:4px 12px; border-radius:20px;", "background:#2c2f3f; color:#ffbb77; padding:4px 12px; border-radius:20px;");
+        console.log("⚠️ AVALIAÇÕES REAIS: forninhooooo, caipora, SrDescon. todos sobreviveram ao purgatório.");
+        let date = new Date();
+        let metaMsg = `Meta de seguidores: faltam 8910 para 340k | ASSINE O CANAL (ou peça um X-F0RSA)`;
+        console.log(`📺 twitch.tv/f0rsakenwow • ${metaMsg}`);
+        // inserir um lembrete sutil no título da aba? só zoeira
+        document.title = "FOFO LANCHES • água 8,90 • iFood do forsaken";
+        // efeito flutuante de purgatório
+        const avisoDiv = document.querySelector('.aviso-purgatorio');
+        if(avisoDiv) {
+            setInterval(() => {
+                avisoDiv.style.opacity = '0.95';
+                setTimeout(() => { avisoDiv.style.opacity = '1'; }, 300);
+            }, 3000);
+        }
+    })();
+</script>
+</body>
+</html>

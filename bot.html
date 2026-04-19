@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fofo Chat • palavras prontas • Fofo Lanches</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c12;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            color: #e2e2e2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* cabeçalho estilo WhatsApp */
+        .chat-header {
+            background: #1e2a2f;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid #ff8c33;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            background: #ff7700;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            font-weight: bold;
+            color: #0a0c12;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #ff9933;
+            transform: scale(0.95);
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h2 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-info p {
+            font-size: 0.7rem;
+            color: #bbaa88;
+        }
+
+        /* área de mensagens */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #11131c;
+        }
+
+        /* balões de mensagem */
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+            background: #252a3a;
+            color: #f0f0f0;
+        }
+
+        .message.user .bubble {
+            background: #ff7700;
+            color: #0a0c12;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .bubble {
+            background: #1e222f;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #ffaa4422;
+        }
+
+        .time {
+            font-size: 0.6rem;
+            margin: 4px 8px;
+            color: #7e849c;
+        }
+
+        .message.user .time {
+            text-align: right;
+        }
+
+        /* área de palavras prontas estilo whatsapp */
+        .quick-words {
+            background: #14161f;
+            padding: 0.8rem 1rem;
+            border-top: 1px solid #2a2e3f;
+            border-bottom: 1px solid #2a2e3f;
+            flex-shrink: 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            display: flex;
+            gap: 10px;
+            scrollbar-width: thin;
+        }
+
+        .word-btn {
+            background: #252a3a;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #ffcc88;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .word-btn:hover {
+            background: #ff7700;
+            color: #0a0c12;
+            transform: scale(0.96);
+        }
+
+        /* área de nome do usuário */
+        .user-control {
+            background: #0f111a;
+            padding: 0.7rem 1rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-shrink: 0;
+            border-bottom: 1px solid #2a2e3f;
+        }
+
+        .user-control input {
+            flex: 1;
+            background: #1e2230;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 28px;
+            color: white;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .user-control input::placeholder {
+            color: #6a6f87;
+        }
+
+        .set-name-btn {
+            background: #ff7700;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .set-name-btn:active {
+            transform: scale(0.96);
+        }
+
+        .conn-status {
+            font-size: 0.65rem;
+            padding: 4px 12px;
+            background: #2c2f3f;
+            border-radius: 30px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 550px) {
+            .message { max-width: 90%; }
+            .word-btn { font-size: 0.75rem; padding: 6px 12px; }
+        }
+
+        .online-count {
+            font-size: 0.7rem;
+            color: #88ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-header">
+        <a href="#" class="back-btn" onclick="window.location.href='javascript:history.back()'">←</a>
+        <div class="chat-info">
+            <h2>🍔 Fofo Lanches • 💬 CHAT DO PURGATÓRIO</h2>
+            <p>🎮 palavras prontas • conversa entre todos • modo f0rsakenwow</p>
+        </div>
+        <div class="conn-status" id="connStatus">🟢 chat local</div>
+    </div>
+
+    <!-- controle de usuário -->
+    <div class="user-control">
+        <input type="text" id="usernameInput" placeholder="seu nome no chat..." maxlength="20">
+        <button class="set-name-btn" id="setNameBtn">✅ entrar</button>
+        <div class="online-count" id="onlineCount">👥 0 online</div>
+    </div>
+
+    <!-- área de mensagens -->
+    <div class="messages-area" id="messagesArea">
+        <div class="message bot">
+            <div class="bubble">🍔 bem-vinde ao Fofo Chat do purgatório!<br>escolha um nome e use as palavras prontas aí embaixo 👇<br>💧 lembra: água é no mínimo R$ 8,90, não chora.</div>
+            <div class="time">agora</div>
+        </div>
+    </div>
+
+    <!-- palavras prontas estilo WhatsApp (com os lanches do segundo código) -->
+    <div class="quick-words" id="quickWordsContainer">
+        <!-- as palavras serão injetadas via js -->
+    </div>
+
+    <script>
+        // ================= SEM SUPABASE - APENAS LOCAL =================
+        // Chat com palavras prontas - conversa entre todos na mesma aba/janela
+        // As mensagens são salvas no localStorage e compartilhadas entre abas (broadcast)
+        
+        let currentUsername = localStorage.getItem('fofo_username_chat') || '';
+        let messagesHistory = [];
+        
+        // lista de palavras prontas (baseada nos lanches do segundo código)
+        const QUICK_WORDS = [
+            "🍔 quero um gtx 210",
+            "🥓 quero um X-Bacon do gordão",
+            "🌱 quero um Vegan Purgatório",
+            "🍟 quero Batata frita + cheddar",
+            "🥚 quero um Bolovo do Jeová",
+            "🧅 quero Onion rings croc",
+            "💧 quero água (R$ 8,90)",
+            "🥤 quero um Refrigerante Lata",
+            "🧃 quero um Suco do Purgatório",
+            "⚡ quero um Monstro Branco Energético",
+            "💸 aceita pix?",
+            "⏳ purgatório atrasou meu lanche",
+            "🎮 forsaken me bane do chat?",
+            "📦 delivery demorou 1 ano",
+            "⭐ avaliação 5 estrelas",
+            "🔥 forninhooooo aprova",
+            "🐗 caipora mandou salve",
+            "👾 FalleN é lenda",
+            "😭 água cara mas vou comprar",
+            "🫶 fofo lanches é vida",
+            "🤡 cadê meu pedido?",
+            "❤️ melhor lanche da live",
+            "💀 valorant_lover manda abraço"
+        ];
+        
+        // Elementos DOM
+        const messagesContainer = document.getElementById('messagesArea');
+        const quickWordsContainer = document.getElementById('quickWordsContainer');
+        const usernameInput = document.getElementById('usernameInput');
+        const setNameBtn = document.getElementById('setNameBtn');
+        const onlineCountSpan = document.getElementById('onlineCount');
+        const connStatusSpan = document.getElementById('connStatus');
+        
+        // controle de usuários ativos (simulado com localStorage)
+        let activeUsers = new Set();
+        let mySessionId = Math.random().toString(36).substring(2, 10);
+        
+        // scroll automático
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        // formatar hora
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        }
+        
+        // escape HTML
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // adicionar mensagem no DOM
+        function addMessageToUI(content, username, isOwn = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isOwn ? 'user' : 'bot'}`;
+            const displayName = username || 'anônimo';
+            messageDiv.innerHTML = `
+                <div class="bubble">${escapeHtml(content)}</div>
+                <div class="time">${getCurrentTime()} • ${escapeHtml(displayName)}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // salvar mensagem no localStorage e broadcast para outras abas
+        function saveAndBroadcastMessage(content, username) {
+            const message = {
+                id: Date.now() + Math.random(),
+                content: content,
+                username: username,
+                timestamp: new Date().toISOString(),
+                isOwn: username === currentUsername
+            };
+            
+            // salvar no histórico
+            messagesHistory.push(message);
+            // manter apenas últimas 200 mensagens
+            if (messagesHistory.length > 200) messagesHistory.shift();
+            localStorage.setItem('fofo_chat_messages', JSON.stringify(messagesHistory));
+            
+            // exibir na UI
+            addMessageToUI(content, username, username === currentUsername);
+            
+            // broadcast para outras abas
+            localStorage.setItem('fofo_chat_broadcast', JSON.stringify({
+                type: 'new_message',
+                message: message
+            }));
+            // limpar o broadcast depois de um tempo
+            setTimeout(() => {
+                if (localStorage.getItem('fofo_chat_broadcast')?.includes('new_message')) {
+                    localStorage.removeItem('fofo_chat_broadcast');
+                }
+            }, 500);
+        }
+        
+        // enviar palavra pronta
+        async function sendQuickWord(word) {
+            if (!currentUsername || currentUsername.trim() === '') {
+                addMessageToUI("⚠️ você precisa definir um nome no campo acima primeiro!", "sistema", false);
+                return;
+            }
+            if (!word.trim()) return;
+            
+            // salvar e broadcast
+            saveAndBroadcastMessage(word, currentUsername);
+            
+            // resposta automática do bot (simula atendimento)
+            setTimeout(() => {
+                let botReply = "";
+                const lowerWord = word.toLowerCase();
+                
+                if (lowerWord.includes("água") || lowerWord.includes("8,90")) {
+                    botReply = "💧 água geladinha sempre R$ 8,90 (se for membro é R$ 12,90 só pra zuar). é a vida, purgatório é caro!";
+                } else if (lowerWord.includes("gtx 210") || lowerWord.includes("gtx")) {
+                    botReply = "🍔 gtx 210 saindo do forno! R$ 19,90, pão azul banana, burger 160g e queijo elemental. já anotei!";
+                } else if (lowerWord.includes("x-bacon do gordão") || lowerWord.includes("gordão")) {
+                    botReply = "🥓 X-Bacon do gordão é R$ 31,90! bacon em dobro, catupiry, poker, burger de costela e judge. monstruoso!";
+                } else if (lowerWord.includes("vegan") || lowerWord.includes("purgatório")) {
+                    botReply = "🌱 Vegan Purgatório R$ 27,90. Hambúrguer de lentilha com abóbora, maionese de ervas. Até o forsaken aprova!";
+                } else if (lowerWord.includes("batata")) {
+                    botReply = "🍟 Batata frita com cheddar é R$ 17,90. Vem com bacon chips! ideal pra ver o forsaken tiltar no valorant.";
+                } else if (lowerWord.includes("bolovo") || lowerWord.includes("jeová")) {
+                    botReply = "🥚 Bolovo do Jeová R$ 14,90! Ovos com calabresa deliciosa. Surreal de bom!";
+                } else if (lowerWord.includes("onion")) {
+                    botReply = "🧅 Onion rings croc R$ 13,90. Cebola empanada na panko com maionese de chipotle!";
+                } else if (lowerWord.includes("refrigerante")) {
+                    botReply = "🥤 Refrigerante lata R$ 7,90. Tem Coca vcb, Dolly, Kuat, Fanta laranja. geladérrimo!";
+                } else if (lowerWord.includes("suco")) {
+                    botReply = "🧃 Suco do Purgatório R$ 9,90. Laranja com acelora ou limão com hortelã. Feito na hora!";
+                } else if (lowerWord.includes("monstro") || lowerWord.includes("branco")) {
+                    botReply = "⚡ Monstro Branco Energético R$ 12,90. Energia pra aguentar as criança do chat!";
+                } else if (lowerWord.includes("pix")) {
+                    botReply = "💸 aceitamos pix, cartão, e alma (brincadeira). chave: fofo@lanches.com";
+                } else if (lowerWord.includes("forninho")) {
+                    botReply = "🔥 forninhooooo mandou abraço! Ele ama o gtx 210, pede um também!";
+                } else if (lowerWord.includes("caipora")) {
+                    botReply = "🐗 caipora aprova a água de R$ 8,90! Falou que é a melhor do purgatório.";
+                } else if (lowerWord.includes("fallen")) {
+                    botReply = "👾 FalleN é lenda! Ele pediu o Bolovo do Jeová e amou, só faltou catchup.";
+                } else {
+                    botReply = "📝 anotado! Obrigado pela mensagem, agora é só esperar o motoboy atravessar o purgatório. 🍔❤️";
+                }
+                
+                // salvar resposta do bot também
+                saveAndBroadcastMessage(botReply, "🤖 fofo bot");
+            }, 600);
+        }
+        
+        // carregar mensagens anteriores do localStorage
+        function loadPreviousMessages() {
+            const saved = localStorage.getItem('fofo_chat_messages');
+            if (saved) {
+                try {
+                    messagesHistory = JSON.parse(saved);
+                    // limpa mensagem de boas vindas padrão
+                    const children = messagesContainer.children;
+                    if (children.length === 1 && children[0].innerText.includes("bem-vinde")) {
+                        messagesContainer.innerHTML = '';
+                    } else if (messagesHistory.length > 0) {
+                        messagesContainer.innerHTML = '';
+                    }
+                    messagesHistory.forEach(msg => {
+                        addMessageToUI(msg.content, msg.username, msg.username === currentUsername);
+                    });
+                } catch(e) { console.error(e); }
+            }
+            scrollToBottom();
+        }
+        
+        // definir nome de usuário
+        function setUsername() {
+            let newName = usernameInput.value.trim();
+            if (newName === "") {
+                newName = "anônimo_" + Math.floor(Math.random() * 1000);
+            }
+            if (newName.length > 20) newName = newName.substring(0, 20);
+            currentUsername = newName;
+            localStorage.setItem('fofo_username_chat', currentUsername);
+            usernameInput.value = currentUsername;
+            
+            // mensagem de entrada
+            saveAndBroadcastMessage(`✨ ${currentUsername} entrou no purgatório! ✨`, "📢 sistema");
+            
+            // atualizar presença
+            updatePresence();
+        }
+        
+        // presença simulada (entre abas)
+        function updatePresence() {
+            const presenceData = {
+                id: mySessionId,
+                username: currentUsername,
+                lastSeen: Date.now()
+            };
+            localStorage.setItem('fofo_presence_' + mySessionId, JSON.stringify(presenceData));
+            
+            // limpar presenças antigas (mais de 10 segundos)
+            const allUsers = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('fofo_presence_')) {
+                    try {
+                        const data = JSON.parse(localStorage.getItem(key));
+                        if (data && (Date.now() - data.lastSeen) < 10000) {
+                            allUsers.push(data.username);
+                        } else {
+                            localStorage.removeItem(key);
+                        }
+                    } catch(e) {}
+                }
+            }
+            activeUsers.clear();
+            allUsers.forEach(u => activeUsers.add(u));
+            onlineCountSpan.innerHTML = `👥 ${activeUsers.size} online`;
+        }
+        
+        // broadcast entre abas
+        function setupBroadcastListener() {
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'fofo_chat_broadcast') {
+                    try {
+                        const data = JSON.parse(e.newValue);
+                        if (data && data.type === 'new_message') {
+                            const msg = data.message;
+                            // evitar duplicação
+                            const lastMessage = messagesHistory[messagesHistory.length - 1];
+                            if (!lastMessage || lastMessage.id !== msg.id) {
+                                messagesHistory.push(msg);
+                                addMessageToUI(msg.content, msg.username, msg.username === currentUsername);
+                                scrollToBottom();
+                            }
+                        }
+                    } catch(err) {}
+                } else if (e.key && e.key.startsWith('fofo_presence_')) {
+                    updatePresence();
+                }
+            });
+            
+            // atualizar presença a cada 5 segundos
+            setInterval(() => {
+                if (currentUsername) {
+                    updatePresence();
+                }
+            }, 5000);
+            
+            // inicializar presença
+            updatePresence();
+        }
+        
+        // renderizar botões de palavras prontas
+        function renderQuickWords() {
+            quickWordsContainer.innerHTML = '';
+            QUICK_WORDS.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'word-btn';
+                btn.innerHTML = word;
+                btn.addEventListener('click', () => {
+                    sendQuickWord(word);
+                });
+                quickWordsContainer.appendChild(btn);
+            });
+            // botão surpresa
+            const surpriseBtn = document.createElement('button');
+            surpriseBtn.className = 'word-btn';
+            surpriseBtn.innerHTML = '🎲 mensagem aleatória';
+            surpriseBtn.addEventListener('click', () => {
+                const randomWords = [
+                    "alguém quer dividir uma batata fofa?",
+                    "forninhooooo é lenda",
+                    "cadê o forsaken?",
+                    "fofo lanches melhor que ifood",
+                    "💧 8,90 a água, mas vale a pena",
+                    "gtx 210 é o melhor lanche",
+                    "bolovo do jeová é vida"
+                ];
+                const randomMsg = randomWords[Math.floor(Math.random() * randomWords.length)];
+                sendQuickWord(randomMsg);
+            });
+            quickWordsContainer.appendChild(surpriseBtn);
+            
+            // botão especial do forsaken
+            const forsakenBtn = document.createElement('button');
+            forsakenBtn.className = 'word-btn';
+            forsakenBtn.innerHTML = '🎮 f0rsakenwow';
+            forsakenBtn.addEventListener('click', () => {
+                sendQuickWord("🎮 forsaken é o melhor streamer do mundo! #F0FOLANCHES");
+            });
+            quickWordsContainer.appendChild(forsakenBtn);
+        }
+        
+        // carregar nome salvo
+        if (currentUsername) {
+            usernameInput.value = currentUsername;
+        }
+        
+        // eventos
+        setNameBtn.addEventListener('click', setUsername);
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') setUsername();
+        });
+        
+        // executar
+        renderQuickWords();
+        loadPreviousMessages();
+        setupBroadcastListener();
+        
+        // se já tiver nome salvo, atualiza presença
+        if (currentUsername) {
+            setTimeout(() => {
+                updatePresence();
+            }, 500);
+        }
+        
+        // instrução console
+        console.log("%c🍔 FOFO CHAT • palavras prontas • água 8,90 • modo purgatório", "color:#ff7700; font-size:12px; background:#0a0c12; padding:4px; border-radius:8px;");
+        console.log("📢 Chat funciona entre abas! Abra em outra guia e converse com você mesmo 🎉");
+    </script>
+</body>
+</html>
